@@ -10,7 +10,7 @@
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "typecheck": "tsc --noEmit",
     "create-admin": "tsx --conditions=react-server --env-file=.env.local scripts/create-admin.ts",
-    "test": "tsx --test tests/coupons.test.ts"
+    "test": "tsx --test tests/coupons.test.ts tests/payments.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

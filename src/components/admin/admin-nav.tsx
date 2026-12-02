@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, FolderTree, GraduationCap, History, Inbox, LayoutDashboard, MessageSquareQuote, Package, Settings, Ticket, Users } from "lucide-react";
+import { Bot, FolderTree, GraduationCap, History, Inbox, LayoutDashboard, MessageSquareQuote, Package, ReceiptText, Settings, Ticket, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/catalog?kind=course", label: "Courses", icon: GraduationCap, show: "catalog" },
   { href: "/admin/categories", label: "Categories", icon: FolderTree, show: "catalog" },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, show: "all" },
+  { href: "/admin/orders", label: "Orders", icon: ReceiptText, show: "orders" },
   { href: "/admin/reviews", label: "Reviews", icon: MessageSquareQuote, show: "reviews" },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket, show: "coupons" },
   { href: "/admin/settings", label: "Site settings", icon: Settings, show: "settings" },

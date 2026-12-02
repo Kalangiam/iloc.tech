@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { formatMinor } from "@/lib/money";
+import { addToCart } from "@/server/commerce/actions";
 import type { CatalogDetail, ItemStatus, Price } from "@/server/catalog/types";
 import type { PublicReview } from "@/server/site/settings";
 import { ReviewCards } from "@/components/home/testimonials";
@@ -90,12 +91,26 @@ function PurchasePanel({ item }: { item: CatalogDetail }) {
         {contactOnly || notLive ? (
           <LinkButton href={ask} className="w-full">{notLive ? "Ask about availability" : item.purchaseModel === "quotation" ? "Request a quote" : "Contact sales"}</LinkButton>
         ) : (
-          <>
-            <Button disabled className="h-11 w-full rounded-full">
-              {item.kind === "course" ? "Enrol now" : item.kind === "agent" ? "Subscribe" : "Purchase"}
-            </Button>
-            <p className="text-xs text-muted-foreground">Online checkout is not open yet. <Link href={ask} className="underline">Contact us</Link> to order.</p>
-          </>
+          (() => {
+            const buyable = !item.sample ? item.plans.find((p) => p.prices.some((pr) => pr.currency === "INR" && !pr.interval)) : undefined;
+            return buyable ? (
+              <form action={addToCart} className="space-y-2">
+                <input type="hidden" name="itemId" value={item.id} />
+                <input type="hidden" name="planName" value={buyable.name} />
+                <input type="hidden" name="next" value={`${base[item.kind]}/${item.slug}`} />
+                <Button type="submit" className="h-11 w-full rounded-full">
+                  {item.kind === "course" ? "Enrol now" : "Add to cart"}{item.plans.length > 1 ? ` · ${buyable.name}` : ""}
+                </Button>
+              </form>
+            ) : (
+              <>
+                <Button disabled className="h-11 w-full rounded-full">
+                  {item.kind === "course" ? "Enrol now" : item.kind === "agent" ? "Subscribe" : "Purchase"}
+                </Button>
+                <p className="text-xs text-muted-foreground">Online checkout is not available for this item. <Link href={ask} className="underline">Contact us</Link> to order.</p>
+              </>
+            );
+          })()
         )}
         {item.demoUrl && (
           <LinkButton href={item.demoUrl} variant="outline" className="w-full" target="_blank" rel="noopener noreferrer">

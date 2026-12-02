@@ -6,12 +6,9 @@ import { z } from "zod";
 import { connectDb, hasDatabase } from "@/server/db/connect";
 import { Enquiry } from "@/server/db/models/enquiry";
 import { enquiryServices } from "@/config/services";
+import type { ActionState } from "@/lib/validation/auth";
 
-export type EnquiryState = {
-  ok: boolean;
-  message?: string;
-  fieldErrors?: Partial<Record<"name" | "email" | "phone" | "organization" | "service" | "description" | "budget", string>>;
-};
+export type EnquiryState = ActionState;
 
 const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(120),
@@ -48,9 +45,9 @@ export async function submitEnquiry(_prev: EnquiryState, form: FormData): Promis
   };
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
-    const fieldErrors: NonNullable<EnquiryState["fieldErrors"]> = {};
+    const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
-      const key = issue.path[0] as keyof NonNullable<EnquiryState["fieldErrors"]>;
+      const key = String(issue.path[0]);
       if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
     }
     return { ok: false, message: "Please correct the highlighted fields.", fieldErrors };

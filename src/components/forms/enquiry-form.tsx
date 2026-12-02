@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/forms/use-form-action";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@/components/forms/field";
 import { Textarea } from "@/components/ui/textarea";
 import { budgetRanges, enquiryServices } from "@/config/services";
 import { submitEnquiry, type EnquiryState } from "@/server/enquiries/submit";
@@ -13,18 +13,8 @@ const initial: EnquiryState = { ok: false };
 const selectClass =
   "h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-[invalid=true]:border-destructive";
 
-function Field({ id, label, error, required, children }: { id: string; label: string; error?: string; required?: boolean; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}{required && <span className="text-destructive"> *</span>}</Label>
-      {children}
-      {error && <p id={`${id}-error`} role="alert" className="text-xs text-destructive">{error}</p>}
-    </div>
-  );
-}
-
 export function EnquiryForm({ defaultService, refSlug }: { defaultService?: string; refSlug?: string }) {
-  const [state, action, pending] = useActionState(submitEnquiry, initial);
+  const { state, onSubmit, pending } = useFormAction(submitEnquiry, initial);
   const e = state.fieldErrors ?? {};
 
   if (state.ok) {
@@ -39,7 +29,7 @@ export function EnquiryForm({ defaultService, refSlug }: { defaultService?: stri
   const inv = (k: keyof typeof e) => ({ "aria-invalid": e[k] ? true : undefined, "aria-describedby": e[k] ? `${k}-error` : undefined }) as const;
 
   return (
-    <form action={action} className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" noValidate>
+    <form onSubmit={onSubmit} className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" noValidate>
       {/* Honeypot: hidden from people and assistive tech */}
       <div aria-hidden className="absolute -left-[9999px]" >
         <label htmlFor="website">Website</label>

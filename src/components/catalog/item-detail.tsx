@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { formatMinor } from "@/lib/money";
+import { videoEmbed } from "@/lib/video";
 import { addToCart } from "@/server/commerce/actions";
 import type { CatalogDetail, ItemStatus, Price } from "@/server/catalog/types";
 import type { PublicReview } from "@/server/site/settings";
@@ -17,18 +18,6 @@ import { ReviewCards } from "@/components/home/testimonials";
 const base = { product: "/products", agent: "/agentbook", course: "/academy" } as const;
 const baseLabel = { product: "Products", agent: "AgentBook", course: "Academy" } as const;
 const statusLabel: Record<ItemStatus, string> = { available: "Available", beta: "Beta", coming_soon: "Coming soon", in_development: "In development" };
-
-/** Only allow-listed hosts are embedded; anything else is shown as a plain external link. */
-function videoEmbed(url: string): string | null {
-  try {
-    const u = new URL(url);
-    const host = u.hostname.replace(/^www\./, "");
-    if (host === "youtube.com" && u.searchParams.get("v")) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(u.searchParams.get("v")!)}`;
-    if (host === "youtu.be") return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(u.pathname.slice(1))}`;
-    if (host === "vimeo.com" && /^\/\d+$/.test(u.pathname)) return `https://player.vimeo.com/video${u.pathname}`;
-  } catch {}
-  return null;
-}
 
 function priceText(p: Price) {
   const amt = formatMinor(p.discountedMinor ?? p.amountMinor, p.currency);

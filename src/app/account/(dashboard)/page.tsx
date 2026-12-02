@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, MailWarning } from "lucide-react";
 import { ActionButton } from "@/components/auth/auth-forms";
-import { accountLinks } from "@/components/account/account-nav";
+import { accountLinks } from "@/components/account/account-links";
 import { requireUser } from "@/server/auth/guards";
 
 export default async function AccountOverview() {

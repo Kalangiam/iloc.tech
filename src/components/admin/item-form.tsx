@@ -165,7 +165,7 @@ export function ItemForm({ kind, categories, defaults = {} }: { kind: "product" 
             ))}
           </ul>
         )}
-        <Field id="newImages" label="Add images" error={e.newImages} hint="PNG, JPEG or WebP, up to 5 MB each, 8 per item. The first image is the card thumbnail.">
+        <Field id="newImages" label="Add images" error={e.newImages} hint="PNG, JPEG or WebP, up to 3 MB each, 8 per item (add two or three at a time). The first image is the card thumbnail.">
           <input id="newImages" name="newImages" type="file" multiple accept="image/png,image/jpeg,image/webp" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-2 file:text-sm" />
         </Field>
       </Group>

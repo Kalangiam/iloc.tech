@@ -15,7 +15,7 @@ import { categorySchema, itemSchema, lines, slugify } from "@/lib/validation/cat
 import { fieldErrorsFrom, type ActionState } from "@/lib/validation/auth";
 import { roles } from "@/lib/roles";
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const MAX_IMAGES = 8;
 const bad = (fieldErrors: Record<string, string>, message = "Please correct the highlighted fields."): ActionState => ({ ok: false, message, fieldErrors });
 const str = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -102,7 +102,7 @@ export async function saveItem(_: ActionState, form: FormData): Promise<ActionSt
   const added: string[] = [];
   try {
     for (const f of uploads) {
-      if (f.size > MAX_IMAGE_BYTES) throw new Error(`${f.name}: larger than 5 MB`);
+      if (f.size > MAX_IMAGE_BYTES) throw new Error(`${f.name}: larger than 3 MB`);
       const buf = Buffer.from(await f.arrayBuffer());
       const ext = sniffImage(buf);
       if (!ext) throw new Error(`${f.name}: only PNG, JPEG or WebP images are accepted`);

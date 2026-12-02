@@ -4,8 +4,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Storage abstraction. Only the local-disk driver exists today; an S3-compatible / Vercel Blob driver
- * is added later by implementing this interface and selecting it with STORAGE_DRIVER. No other code changes.
+ * Storage abstraction. Drivers: local disk (dev) and Vercel Blob (STORAGE_DRIVER=blob).
  */
 export interface Storage {
   put(buf: Buffer, ext: ImageExt): Promise<string>; // returns the storage key
@@ -41,9 +40,41 @@ const local: Storage = {
   publicUrl: (key) => `/media/${key}`,
 };
 
+/**
+ * Vercel Blob driver (production on Vercel, where the disk is read-only). Files are stored under their
+ * random key and still served through /media/[key], so URLs, CSP and next/image config are identical to local.
+ * Create a PRIVATE Blob store (BLOB_ACCESS=private, the default) or a public one (BLOB_ACCESS=public).
+ */
+const blobAccess = (): "private" | "public" => (process.env.BLOB_ACCESS === "public" ? "public" : "private");
+const blob: Storage = {
+  async put(buf, ext) {
+    const { put } = await import("@vercel/blob");
+    const key = `${randomUUID()}.${ext}`;
+    await put(key, buf, { access: blobAccess(), addRandomSuffix: false, contentType: MIME[ext] });
+    return key;
+  },
+  async get(key) {
+    if (!KEY_RE.test(key)) return null;
+    try {
+      const { get } = await import("@vercel/blob");
+      const r = await get(key, { access: blobAccess() });
+      return r?.stream ? Buffer.from(await new Response(r.stream).arrayBuffer()) : null;
+    } catch {
+      return null;
+    }
+  },
+  async remove(key) {
+    if (!KEY_RE.test(key)) return;
+    const { del } = await import("@vercel/blob");
+    await del(key).catch(() => undefined);
+  },
+  publicUrl: (key) => `/media/${key}`,
+};
+
 export function getStorage(): Storage {
   const driver = process.env.STORAGE_DRIVER ?? "local";
-  if (driver !== "local") throw new Error(`Storage driver "${driver}" is not implemented yet`);
+  if (driver === "blob") return blob;
+  if (driver !== "local") throw new Error(`Unknown storage driver "${driver}"`);
   return local;
 }
 

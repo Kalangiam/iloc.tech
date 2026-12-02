@@ -43,8 +43,8 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Admin uploads arrive through Server Actions; allow a few images per request.
-  experimental: { serverActions: { bodySizeLimit: "30mb" } },
+  // Admin uploads arrive through Server Actions. Vercel rejects request bodies over 4.5 MB, so stay under it (add large images one or two at a time).
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   images: {
     // Add the storage host (Vercel Blob / S3 / R2) here when uploads go live (Phase 5).
     remotePatterns: [],

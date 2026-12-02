@@ -1,7 +1,6 @@
 /**
- * Catalogue view types. These mirror the future CatalogItem Mongoose model
- * (see docs/ARCHITECTURE.md §5). UI components depend on these types only,
- * so swapping the data source (fixtures -> MongoDB) changes no component.
+ * Catalogue view types. UI components depend on these only, never on Mongoose documents.
+ * (See docs/ARCHITECTURE.md §5.)
  */
 export type CatalogKind = "product" | "agent" | "course";
 export type PurchaseModel = "one_time" | "subscription" | "license" | "quotation" | "contact";
@@ -31,10 +30,56 @@ export type CatalogCard = {
   purchaseModel: PurchaseModel;
   price: Price | null;
   hasDemo: boolean;
-  // kind-specific
+  /** Layout/sample content, shown with a "Sample" badge. */
+  sample: boolean;
+  featured: boolean;
   agentMode?: AgentMode;
   courseType?: CourseType;
   instructor?: string;
   duration?: string;
   level?: string;
 };
+
+export type Plan = { name: string; description?: string; prices: Price[]; features: string[] };
+export type Faq = { q: string; a: string };
+export type CurriculumModule = { title: string; lessons: string[] };
+
+export type CatalogDetail = CatalogCard & {
+  description: string;
+  images: { url: string; alt: string }[];
+  videoUrl: string | null;
+  demoUrl: string | null;
+  plans: Plan[];
+  modules: string[];
+  technologies: string[];
+  requirements: string[];
+  licensing: string | null;
+  installation: string | null;
+  support: string | null;
+  faqs: Faq[];
+  curriculum: CurriculumModule[];
+  outcomes: string[];
+  prerequisites: string[];
+  updatedAt: string;
+};
+
+export type CategoryInfo = { slug: string; name: string };
+
+export const sortOptions = ["newest", "popular", "price-asc", "price-desc"] as const;
+export type SortOption = (typeof sortOptions)[number];
+
+export type ListQuery = {
+  kind: CatalogKind;
+  q?: string;
+  category?: string;
+  sort?: SortOption;
+  available?: boolean;
+  courseType?: CourseType;
+  /** Major units (rupees). */
+  minPrice?: number;
+  maxPrice?: number;
+  page?: number;
+  pageSize?: number;
+};
+
+export type ListResult = { items: CatalogCard[]; total: number; page: number; pages: number };

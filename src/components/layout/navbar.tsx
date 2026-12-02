@@ -54,7 +54,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <Link href="/search" aria-label="Search" className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-foreground">
+          <Link href="/products" aria-label="Search" className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-foreground">
             <Search className="size-[18px]" />
           </Link>
           <Link href="/account/login" aria-label="Sign in" className="hidden rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-foreground sm:block">

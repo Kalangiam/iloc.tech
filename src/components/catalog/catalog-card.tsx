@@ -46,7 +46,7 @@ function PriceLine({ item }: { item: CatalogCard }) {
 }
 
 /** One card frame for products, agents and courses so the marketplace feels like one system. */
-export function CatalogCardView({ item, sample = false }: { item: CatalogCard; sample?: boolean }) {
+export function CatalogCardView({ item }: { item: CatalogCard }) {
   const Icon = icon[item.kind];
   const href = `${hrefBase[item.kind]}/${item.slug}`;
   const live = item.status === "available";
@@ -68,7 +68,7 @@ export function CatalogCardView({ item, sample = false }: { item: CatalogCard; s
         <Badge variant="secondary" className={cn("absolute left-3 top-3 bg-background/90", live && "text-success")}>
           {statusLabel[item.status]}
         </Badge>
-        {sample && (
+        {item.sample && (
           <Badge variant="outline" className="absolute right-3 top-3 bg-background/90">Sample</Badge>
         )}
       </div>

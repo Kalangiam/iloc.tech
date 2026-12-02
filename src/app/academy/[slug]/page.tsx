@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ItemDetail } from "@/components/catalog/item-detail";
+import { getItem } from "@/server/catalog/service";
+
+export const revalidate = 60;
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const item = await getItem("course", slug);
+  if (!item) return { title: "Not found", robots: { index: false } };
+  return {
+    title: item.title,
+    description: item.summary,
+    alternates: { canonical: `/academy/${item.slug}` },
+    openGraph: { title: item.title, description: item.summary, type: "website", images: item.imageUrl ? [item.imageUrl] : undefined },
+  };
+}
+
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  const item = await getItem("course", slug);
+  if (!item) notFound();
+  return <ItemDetail item={item} />;
+}

@@ -4,9 +4,10 @@ import { Container, Section, SectionHeading } from "@/components/layout/containe
 import { CatalogCardView, EmptyState } from "@/components/catalog/catalog-card";
 import { EcosystemVisual } from "@/components/home/ecosystem-visual";
 import { LinkButton } from "@/components/ui/link-button";
+import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site";
 import { listFeatured } from "@/server/catalog/service";
-import { usingSampleData } from "@/server/catalog/service";
+
 
 const ecosystem = [
   { icon: Briefcase, title: "Business Software", text: "ERP and management systems for growing organisations.", href: "/products?category=business" },
@@ -25,6 +26,8 @@ const reasons = [
   { icon: Users, title: "Customer-focused", text: "We build with the people who use the software." },
 ];
 
+export const revalidate = 60;
+
 export default async function HomePage() {
   const [products, agents, courses] = await Promise.all([
     listFeatured("product", 3),
@@ -34,6 +37,17 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: siteConfig.name,
+          url: siteConfig.url,
+          description: siteConfig.description,
+          founder: siteConfig.founders.map((f) => ({ "@type": "Person", name: f.name })),
+          sameAs: Object.values(siteConfig.social).filter(Boolean),
+        }}
+      />
       {/* Hero */}
       <section className="overflow-hidden pb-16 pt-14 sm:pb-24 sm:pt-20">
         <Container className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr]">
@@ -65,7 +79,7 @@ export default async function HomePage() {
           />
           {products.length ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {products.map((p) => <CatalogCardView key={p.id} item={p} sample={usingSampleData && p.id !== "dev-school-erp"} />)}
+              {products.map((p) => <CatalogCardView key={p.id} item={p} />)}
             </div>
           ) : (
             <EmptyState title="Products are on the way" description="Our first software products will be listed here once published." />
@@ -105,7 +119,7 @@ export default async function HomePage() {
           />
           {agents.length ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {agents.map((a) => <CatalogCardView key={a.id} item={a} sample={usingSampleData} />)}
+              {agents.map((a) => <CatalogCardView key={a.id} item={a} />)}
             </div>
           ) : (
             <EmptyState title="Agents are coming soon" description="The first AgentBook agents will appear here once published." />
@@ -124,7 +138,7 @@ export default async function HomePage() {
           />
           {courses.length ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {courses.map((c) => <CatalogCardView key={c.id} item={c} sample={usingSampleData} />)}
+              {courses.map((c) => <CatalogCardView key={c.id} item={c} />)}
             </div>
           ) : (
             <EmptyState title="Courses are on the way" description="Courses and masterclasses will be listed here once published." />

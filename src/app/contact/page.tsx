@@ -3,7 +3,9 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
-import { siteConfig } from "@/config/site";
+import { getSiteSettings } from "@/server/site/settings";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ item?: string }> }) {
   const { item } = await searchParams;
   const ref = item && /^[a-z0-9-]{1,100}$/.test(item) ? item : undefined;
-  const { email, phone, address } = siteConfig.contact;
+  const { email, phone, address } = (await getSiteSettings()).contact;
   return (
     <>
       <PageHeader

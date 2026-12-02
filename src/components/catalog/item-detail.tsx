@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { formatMinor } from "@/lib/money";
 import type { CatalogDetail, ItemStatus, Price } from "@/server/catalog/types";
+import type { PublicReview } from "@/server/site/settings";
+import { ReviewCards } from "@/components/home/testimonials";
 
 const base = { product: "/products", agent: "/agentbook", course: "/academy" } as const;
 const baseLabel = { product: "Products", agent: "AgentBook", course: "Academy" } as const;
@@ -111,7 +113,7 @@ function PurchasePanel({ item }: { item: CatalogDetail }) {
   );
 }
 
-export function ItemDetail({ item }: { item: CatalogDetail }) {
+export function ItemDetail({ item, reviews = [] }: { item: CatalogDetail; reviews?: PublicReview[] }) {
   const embed = item.videoUrl ? videoEmbed(item.videoUrl) : null;
   const hero = item.images[0];
   const url = `${siteConfig.url}${base[item.kind]}/${item.slug}`;
@@ -217,6 +219,13 @@ export function ItemDetail({ item }: { item: CatalogDetail }) {
                   <details key={f.q} className="p-4"><summary className="cursor-pointer font-medium">{f.q}</summary><p className="mt-2 text-sm text-muted-foreground">{f.a}</p></details>
                 ))}
               </div>
+            </section>
+          )}
+
+          {reviews.length > 0 && (
+            <section>
+              <h2 className="mb-4 text-xl font-semibold">Reviews</h2>
+              <ReviewCards reviews={reviews} />
             </section>
           )}
         </div>

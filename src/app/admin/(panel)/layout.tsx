@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: { default: "Admin", template: "%s | A
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireRole(staffRoles);
-  const allowed = (["catalog:write", "users:read", "audit:read"] as const)
+  const allowed = (["catalog:write", "users:read", "audit:read", "settings:write", "reviews:manage", "coupons:manage"] as const)
     .filter((p) => can(user.role, p))
-    .map((p) => ({ "catalog:write": "catalog", "users:read": "users", "audit:read": "audit" })[p]);
+    .map((p) => ({ "catalog:write": "catalog", "users:read": "users", "audit:read": "audit", "settings:write": "settings", "reviews:manage": "reviews", "coupons:manage": "coupons" })[p]);
   return (
     <Container className="grid max-w-7xl gap-8 py-10 lg:grid-cols-[220px_1fr]">
       <aside className="space-y-4">

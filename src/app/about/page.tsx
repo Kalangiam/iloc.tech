@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Boxes, Bot, GraduationCap, Wrench } from "lucide-react";
 import { Container, Section, SectionHeading } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
-import { siteConfig } from "@/config/site";
+import { FounderList } from "@/components/home/founder-list";
+import { getSiteSettings } from "@/server/site/settings";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -17,7 +20,8 @@ const pillars = [
   { icon: Wrench, title: "Custom development", text: "Tailored software for organisations with specific needs." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { founders } = await getSiteSettings();
   return (
     <>
       <PageHeader
@@ -43,18 +47,7 @@ export default function AboutPage() {
       <Section tone="muted">
         <Container>
           <SectionHeading eyebrow="Founders" title="The people behind iloc.tech" />
-          <ul className="grid gap-6 sm:grid-cols-2">
-            {siteConfig.founders.map((f) => (
-              <li key={f.name} className="flex items-center gap-5 rounded-2xl border border-border bg-card p-6">
-                <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-full bg-secondary text-2xl font-semibold text-muted-foreground">{f.name[0]}</span>
-                <div>
-                  <h3 className="text-lg font-semibold">{f.name}</h3>
-                  <p className="text-sm text-muted-foreground">{f.role}</p>
-                  {f.bio && <p className="mt-2 text-sm">{f.bio}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <FounderList founders={founders} />
         </Container>
       </Section>
     </>

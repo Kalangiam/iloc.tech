@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ItemDetail } from "@/components/catalog/item-detail";
 import { getItem } from "@/server/catalog/service";
+import { listItemReviews } from "@/server/site/settings";
 
 export const revalidate = 60;
 
@@ -23,5 +24,6 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
   const item = await getItem("agent", slug);
   if (!item) notFound();
-  return <ItemDetail item={item} />;
+  const reviews = await listItemReviews("agent", slug);
+  return <ItemDetail item={item} reviews={reviews} />;
 }

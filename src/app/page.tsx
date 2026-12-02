@@ -6,7 +6,10 @@ import { EcosystemVisual } from "@/components/home/ecosystem-visual";
 import { LinkButton } from "@/components/ui/link-button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/config/site";
+import { FounderList } from "@/components/home/founder-list";
+import { ReviewCards } from "@/components/home/testimonials";
 import { listFeatured } from "@/server/catalog/service";
+import { getSiteSettings, listHomeTestimonials } from "@/server/site/settings";
 
 
 const ecosystem = [
@@ -29,10 +32,12 @@ const reasons = [
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [products, agents, courses] = await Promise.all([
+  const [products, agents, courses, settings, testimonials] = await Promise.all([
     listFeatured("product", 3),
     listFeatured("agent", 3),
     listFeatured("course", 3),
+    getSiteSettings(),
+    listHomeTestimonials(3),
   ]);
 
   return (
@@ -44,8 +49,8 @@ export default async function HomePage() {
           name: siteConfig.name,
           url: siteConfig.url,
           description: siteConfig.description,
-          founder: siteConfig.founders.map((f) => ({ "@type": "Person", name: f.name })),
-          sameAs: Object.values(siteConfig.social).filter(Boolean),
+          founder: settings.founders.map((f) => ({ "@type": "Person", name: f.name })),
+          sameAs: Object.values(settings.social).filter(Boolean),
         }}
       />
       {/* Hero */}
@@ -55,11 +60,8 @@ export default async function HomePage() {
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
               <span className="size-1.5 rounded-full bg-brand" aria-hidden /> Software · AI · Learning
             </p>
-            <h1 className="text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">{siteConfig.tagline}</h1>
-            <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-              Discover powerful software products, intelligent AI applications, and practical learning
-              experiences built for the next generation of businesses and developers.
-            </p>
+            <h1 className="text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">{settings.homepage.heroHeadline}</h1>
+            <p className="mt-6 max-w-xl text-lg text-muted-foreground">{settings.homepage.heroText}</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <LinkButton href="/products">Explore Products</LinkButton>
               <LinkButton href="/agentbook" variant="outline">Discover AgentBook</LinkButton>
@@ -146,6 +148,16 @@ export default async function HomePage() {
         </Container>
       </Section>
 
+      {/* Testimonials (only when approved reviews are marked for the homepage) */}
+      {testimonials.length > 0 && (
+        <Section>
+          <Container>
+            <SectionHeading eyebrow="Testimonials" title="What people say" />
+            <ReviewCards reviews={testimonials} />
+          </Container>
+        </Section>
+      )}
+
       {/* Why */}
       <Section tone="muted">
         <Container>
@@ -166,20 +178,7 @@ export default async function HomePage() {
       <Section>
         <Container>
           <SectionHeading eyebrow="Founders" title="The team behind iloc.tech" />
-          <ul className="grid gap-6 sm:grid-cols-2">
-            {siteConfig.founders.map((f) => (
-              <li key={f.name} className="flex items-center gap-5 rounded-2xl border border-border bg-card p-6 shadow-card">
-                <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-full bg-secondary text-2xl font-semibold text-muted-foreground">
-                  {f.name[0]}
-                </span>
-                <div>
-                  <h3 className="text-lg font-semibold">{f.name}</h3>
-                  <p className="text-sm text-muted-foreground">{f.role}</p>
-                  {f.bio && <p className="mt-2 text-sm">{f.bio}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <FounderList founders={settings.founders} />
         </Container>
       </Section>
 
@@ -188,7 +187,7 @@ export default async function HomePage() {
         <Container>
           <div className="rounded-3xl bg-primary px-6 py-16 text-center text-primary-foreground sm:px-12 sm:py-20">
             <ShieldCheck className="mx-auto size-7 opacity-70" strokeWidth={1.5} aria-hidden />
-            <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-semibold sm:text-5xl">Let&apos;s Build Something Extraordinary.</h2>
+            <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-semibold sm:text-5xl">{settings.homepage.ctaHeadline}</h2>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <LinkButton href="/products" variant="secondary">Explore Products</LinkButton>
               <LinkButton href="/contact" variant="ghost" className="text-primary-foreground hover:bg-white/10 hover:text-primary-foreground">Contact Us</LinkButton>

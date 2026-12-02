@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { footerNav } from "@/config/nav";
 import { siteConfig, type SocialKey } from "@/config/site";
+import { getSiteSettings } from "@/server/site/settings";
 import { Container } from "./container";
 
 const socialLabels: Record<SocialKey, string> = {
@@ -12,8 +13,8 @@ const socialLabels: Record<SocialKey, string> = {
   github: "GitHub",
 };
 
-export function Footer() {
-  const { contact, social } = siteConfig;
+export async function Footer() {
+  const { contact, social, founders } = await getSiteSettings();
   const socials = (Object.keys(social) as SocialKey[]).filter((k) => social[k]);
 
   return (
@@ -68,7 +69,7 @@ export function Footer() {
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground">
           <p>© {siteConfig.name}. All rights reserved.</p>
-          <p>Founded by {siteConfig.founders.map((f) => f.name).join(" & ")}</p>
+          <p>Founded by {founders.map((f) => f.name).join(" & ")}</p>
         </div>
       </Container>
     </footer>

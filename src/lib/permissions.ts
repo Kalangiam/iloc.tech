@@ -8,6 +8,9 @@ export const permissions = {
   "users:read": ["admin", "owner"],
   "users:manage": ["owner"],
   "audit:read": ["admin", "owner"],
+  "settings:write": ["admin", "owner"],
+  "reviews:manage": ["admin", "owner"],
+  "coupons:manage": ["admin", "owner"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof permissions;

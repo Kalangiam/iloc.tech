@@ -3,11 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import type { Role } from "@/lib/roles";
 import { can, type Permission } from "@/lib/permissions";
 import { getCurrentUser, type SessionUser } from "./session";
-
-/** Safe post-login redirect: same-site relative paths only (blocks open redirects like //evil.com). */
-export function safeNext(next: string | null | undefined, fallback = "/account"): string {
-  return next && /^\/(?!\/)[\w\-./?=&%]*$/.test(next) ? next : fallback;
-}
+export { safeNext } from "@/lib/safe-next";
 
 /**
  * Call in EVERY page, action and data function that needs a user. Layout checks alone are not
